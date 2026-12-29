@@ -337,8 +337,7 @@ inbox/ outbox/   Local integration folders (git-ignored, personal data)
 
 ## License
 
-No license has been granted yet. Until a `LICENSE` file is added, all rights
-are reserved by the author.
+This project is licensed under the MIT License — see [LICENSE](./LICENSE) for details.
 
 ---
 
