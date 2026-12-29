@@ -1,0 +1,25 @@
+﻿{
+  "version": 1,
+  "analyzeApproved": true,
+  "generateAts": true,
+  "items": [
+    {
+      "externalId": "gmail:mensagem-123",
+      "title": "Senior .NET Developer",
+      "company": "Acme",
+      "url": "https://example.com/jobs/123",
+      "description": "Descrição completa do anúncio, já verificada na página da vaga...",
+      "sourceMailbox": "Gmail",
+      "sourcePlatform": "LinkedIn",
+      "sourceMessageDate": "2026-12-28T08:33:00-03:00",
+      "sourceSubject": "Alerta de vaga: Senior .NET Developer",
+      "workModel": "Remoto",
+      "seniorityLevel": "Senior",
+      "contractType": "PJ",
+      "jobLanguage": "pt-BR",
+      "triageVerdict": "Elegível",
+      "triageReason": "Remoto, backend .NET/C# com React, sem liderança"
+    }
+  ]
+}
+

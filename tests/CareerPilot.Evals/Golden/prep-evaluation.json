@@ -1,0 +1,34 @@
+{
+  "dimensoes": {
+    "fundamentacao": {
+      "nota": 5,
+      "justificativa": "Apoiado no currículo"
+    },
+    "estrutura": {
+      "nota": 4,
+      "justificativa": "Contexto, ação e resultado"
+    },
+    "especificidade": {
+      "nota": 4,
+      "justificativa": "Números concretos"
+    },
+    "concisao": {
+      "nota": 3,
+      "justificativa": "Poderia encurtar"
+    }
+  },
+  "pontos_fortes": [
+    "Resultado quantificado"
+  ],
+  "melhorias": [
+    "Explicitar a decisão técnica"
+  ],
+  "verificar": [
+    "Afirmação sem lastro"
+  ],
+  "roteiro_sugerido": [
+    "Contexto",
+    "Ação",
+    "Resultado"
+  ]
+}

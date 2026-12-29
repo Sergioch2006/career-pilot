@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "externalId": "gmail:ok",
+  "status": "analyzed",
+  "jobId": 1,
+  "title": "Senior .NET Developer",
+  "company": "Acme",
+  "url": "https://example.com/jobs/1",
+  "origin": {
+    "mailbox": "Gmail",
+    "platform": "LinkedIn",
+    "messageDate": null,
+    "subject": "Alerta de vaga"
+  },
+  "pipelineStatus": "Nova",
+  "analysisStatus": "UpToDate",
+  "fitScore": 87,
+  "gaps": [
+    {
+      "topico": "Kafka",
+      "prioridade": "alta",
+      "plano_estudo": "Estudar Kafka"
+    }
+  ],
+  "atsPath": "<caminho>/gmail_ok-ats.pdf",
+  "error": null,
+  "updatedAt": "<timestamp>"
+}
