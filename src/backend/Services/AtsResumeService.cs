@@ -134,7 +134,12 @@ public class AtsResumeService : IAtsResumeService
         // Cache persistido: preview, PDF e DOCX reaproveitam o payload já
         // gerado enquanto as entradas não mudarem (fingerprint). Só a
         // geração de verdade chama o LLM e grava telemetria.
-        var fingerprint = ComputeFingerprint(job, profile, qaList, selectedMilestones) + "|" + _budget.FingerprintMaterial() + "|ats-title-v2|ats-no-projects-v3|ats-rich-v4|ats-qwen4-nothink-v5";
+        // Idioma do ATS decidido deterministicamente (regra 2026-12-29,
+        // correção 15:08): vaga em inglês ou exigindo inglês fluente ou
+        // avançado => currículo em inglês; senão português. O modelo
+        // não decide mais o idioma.
+        var atsLanguage = AtsLanguageDetector.Detect(job.Title, job.Description, job.RequirementsJson);
+        var fingerprint = ComputeFingerprint(job, profile, qaList, selectedMilestones) + "|" + _budget.FingerprintMaterial() + "|ats-title-v2|ats-no-projects-v3|ats-rich-v4|ats-qwen4-nothink-v5|ats-lang-v7|" + atsLanguage;
         AtsResumePayload resumeData;
         var fromCache = false;
         DateTime? generatedAt;
@@ -156,6 +161,7 @@ public class AtsResumeService : IAtsResumeService
                 qaList,
                 selectedMilestones,
                 normalizedFormat,
+                atsLanguage,
                 cancellationToken);
             generatedAt = DateTime.UtcNow;
 
@@ -171,7 +177,8 @@ public class AtsResumeService : IAtsResumeService
         // O titulo sob o nome e o titulo profissional DO CANDIDATO, nunca o
         // cargo da vaga: se o LLM copiou o titulo da vaga, corrige a partir
         // da headline do curriculo base (vale tambem para payload em cache).
-        resumeData.TargetTitle = ResolveProfessionalTitle(resumeData.TargetTitle, job, profile);
+        resumeData.Language = atsLanguage;
+        resumeData.TargetTitle = ResolveProfessionalTitle(resumeData.TargetTitle, job, profile, atsLanguage);
         resumeData.Projects = []; // sem seção de projetos relevantes (decisão do usuário, 28/12/2026)
 
         var html = BuildAtsHtml(resumeData);
@@ -270,17 +277,37 @@ public class AtsResumeService : IAtsResumeService
         return Path.Combine(repoRoot, "docs", "curriculo");
     }
 
-    private static string? ResolveProfessionalTitle(string? generatedTitle, Models.JobOffer job, Models.UserProfile profile)
+    private static string? ResolveProfessionalTitle(string? generatedTitle, Models.JobOffer job, Models.UserProfile profile, string language)
     {
         var copiedJobTitle = string.IsNullOrWhiteSpace(generatedTitle)
             || NormalizeForCompare(generatedTitle) == NormalizeForCompare(job.Title)
             || NormalizeForCompare(generatedTitle).Contains(NormalizeForCompare(job.Title));
         if (!copiedJobTitle)
         {
-            return generatedTitle;
+            // Titulo conhecido na lingua errada (ex.: headline em
+            // portugues num ATS em ingles) e traduzido.
+            return AtsProfessionalTitle.Localize(generatedTitle!, language);
         }
 
-        return ExtractHeadlineTitle(profile) ?? generatedTitle;
+        var headline = ExtractHeadlineTitle(profile);
+        if (headline is null)
+        {
+            return AtsProfessionalTitle.DefaultFor(language);
+        }
+
+        var localized = AtsProfessionalTitle.Localize(headline, language);
+        if (localized == headline && language == AtsLanguageDetector.English)
+        {
+            // Headline desconhecida e claramente em portugues nao entra
+            // num curriculo em ingles: usa o titulo profissional padrao.
+            var (portuguese, english) = AtsLanguageDetector.Score(headline);
+            if (portuguese > english)
+            {
+                return AtsProfessionalTitle.DefaultFor(language);
+            }
+        }
+
+        return localized;
     }
 
     private static string NormalizeForCompare(string value) =>
@@ -336,8 +363,38 @@ public class AtsResumeService : IAtsResumeService
         List<string> qaList,
         List<Models.ProjectMilestone> selectedMilestones,
         string format,
+        string atsLanguage,
         CancellationToken cancellationToken)
     {
+        var isEnglish = atsLanguage == AtsLanguageDetector.English;
+        var fluentPhrase = isEnglish ? "Fluent English" : "Inglês fluente";
+        var advancedPhrase = isEnglish ? "Advanced English" : "Inglês avançado";
+        var requiresFluentEnglish = AtsLanguageDetector.RequiresFluentEnglish(
+            job.Title, job.Description, job.RequirementsJson);
+        var requiresAdvancedEnglishOnly = !requiresFluentEnglish &&
+            AtsLanguageDetector.RequiresAdvancedEnglish(
+                job.Title, job.Description, job.RequirementsJson);
+        // Nível afirmado no ATS segue o nível exigido e comprovado:
+        // vaga só-avançado afirma avançado, nunca fluência (o usuário
+        // corrigiu em 2026-12-29 que seu inglês é avançado).
+        var englishProficiencyInstruction = requiresFluentEnglish
+            ? $"Se a vaga exige inglês fluente e o inventário comprova comunicação diária em inglês em equipes internacionais, escreva exatamente \"{fluentPhrase}\" no resumo e em \"languages\" (a forma no idioma deste currículo, nunca a forma no outro idioma)."
+            : requiresAdvancedEnglishOnly
+                ? $"A vaga exige inglês avançado (não fluente) e o inventário comprova comunicação diária em inglês em equipes internacionais: escreva exatamente \"{advancedPhrase}\" no resumo e em \"languages\" (a forma no idioma deste currículo). NUNCA afirme fluência (\"Fluent English\"/\"Inglês fluente\") — o nível comprovado do candidato é avançado."
+                : "Não afirme inglês avançado nem fluente sem evidência no inventário; inglês básico/intermediário da vaga não vira nível maior no currículo.";
+        var titleExample = AtsProfessionalTitle.DefaultFor(atsLanguage);
+        var languageInstruction = isEnglish
+            ? """
+              REGRA OBRIGATÓRIA DE IDIOMA (decidida deterministicamente pelo sistema, não pelo modelo):
+              - O idioma deste currículo é INGLÊS: defina "language": "en" e escreva TODO o currículo em INGLÊS — resumo, skills em linguagem natural, bullets, formação, idiomas e "target_title" — mesmo que a vaga esteja em português (vaga em português que exige inglês fluente ou avançado também gera currículo em inglês). Traduza inclusive os marcos selecionados para inglês técnico natural.
+              - Termos técnicos e arquiteturais mantêm a grafia exata da vaga; frases em linguagem natural da vaga são traduzidas para o inglês (ex.: "Inglês fluente" vira "Fluent English" e "Inglês avançado" vira "Advanced English" — nunca escreva as formas em português neste currículo).
+              """
+            : """
+              REGRA OBRIGATÓRIA DE IDIOMA (decidida deterministicamente pelo sistema, não pelo modelo):
+              - O idioma deste currículo é PORTUGUÊS: defina "language": "pt" e escreva TODO o currículo em PORTUGUÊS — resumo, skills em linguagem natural, bullets, formação, idiomas e "target_title".
+              - Termos técnicos e arquiteturais mantêm a grafia exata da vaga; frases em linguagem natural da vaga são traduzidas para o português (ex.: "Fluent English" vira "Inglês fluente" e "Advanced English" vira "Inglês avançado" — nunca escreva as formas em inglês neste currículo).
+              """;
+
         var systemPrompt = $$"""
             Você é um especialista em currículos otimizados para sistemas ATS (Applicant Tracking Systems) seguindo a skill ats-resume-enhancer.
             Adapte o currículo do candidato para a vaga informada usando:
@@ -345,10 +402,7 @@ public class AtsResumeService : IAtsResumeService
             2) Os aprendizados/marcos técnicos selecionados pelo candidato (quando fornecidos), integrando-os de forma natural nos bullets das experiências profissionais e/ou em "skills".
             Nunca invente experiências que não estejam no currículo ou nos marcos selecionados.
 
-            REGRA OBRIGATÓRIA DE IDIOMA:
-            - Identifique o idioma da descrição da vaga.
-            - Se a vaga estiver em INGLÊS, defina "language": "en" e escreva TODO o currículo em INGLÊS (traduzindo inclusive os marcos selecionados para inglês técnico natural).
-            - Se a vaga estiver em PORTUGUÊS, defina "language": "pt" e escreva TODO o currículo em PORTUGUÊS.
+            {{languageInstruction}}
 
             REGRAS ATS:
             - Extraia as palavras-chave exatas (hard skills e termos arquiteturais) da vaga alvo.
@@ -369,8 +423,7 @@ public class AtsResumeService : IAtsResumeService
               "RPA (automação robótica de processos) com UiPath", "APIs REST", "modelagem de dados e
               consultas SQL", "Git e controle de versionamento"). Diferencial desejável que o candidato
               possui (ex.: Python, RPA) entra em skills e em bullet da experiência onde foi usado.
-              Se a vaga exige "inglês fluente" e o inventário comprova comunicação diária em inglês em
-              equipes internacionais, escreva exatamente "Inglês fluente" no resumo e em "languages".
+              {{englishProficiencyInstruction}}
             - SEM EVIDÊNCIA, SEM TERMO: requisito sem evidência no inventário não entra, nem como skill
               nem disfarçado em bullet (ex.: se o inventário diz SAP HANA, não escreva SAP S/4HANA;
               AKS, Datadog ou cliente específico só entram se o inventário os afirma).
@@ -378,7 +431,7 @@ public class AtsResumeService : IAtsResumeService
               O perfil é um inventário completo; o currículo enviado é o recorte desta vaga — recorte
               significa priorizar, não esvaziar.
             - "target_title" é o TÍTULO PROFISSIONAL DO CANDIDATO, extraído da headline do currículo base
-              (ex.: "Engenheiro de Software Full Stack Sênior"), traduzido se o currículo for em inglês.
+              e escrito no idioma deste currículo (ex.: "{{titleExample}}").
               NUNCA use o cargo/título da vaga nem o nome da empresa em "target_title".
             - Responda EXCLUSIVAMENTE com JSON válido neste formato:
             {
@@ -454,6 +507,9 @@ public class AtsResumeService : IAtsResumeService
 
         var cleaned = JsonCleanupHelper.StripMarkdownCodeFence(response.Text ?? string.Empty);
         var node = System.Text.Json.Nodes.JsonNode.Parse(cleaned);
+        // O idioma detectado manda: campo "language" e frases de nível
+        // de inglês na forma certa, mesmo se o modelo desobedecer.
+        AtsLanguageEnforcer.ForceLanguage(node, atsLanguage);
         var problems = AtsPayloadValidator.Validate(node);
         if (problems.Count > 0)
         {
@@ -466,8 +522,17 @@ public class AtsResumeService : IAtsResumeService
         AtsBudgetEnforcer.Apply(node, _budget);
         // Triagem automatizada: termo da stack com evidência no inventário
         // não pode ficar fora do recorte por escolha do modelo.
-        AtsKeywordEnforcer.EnsureStackKeywords(node, job.RequirementsJson, profile.RawText, _budget);
+        AtsKeywordEnforcer.EnsureStackKeywords(node, job.RequirementsJson, profile.RawText, _budget, atsLanguage);
         AtsUnevidencedSkillStripper.Strip(node, job.RequirementsJson, profile.RawText);
+        if (requiresFluentEnglish)
+        {
+            AtsLanguageEnforcer.EnsureFluentEnglish(node, atsLanguage, profile.RawText);
+        }
+        else if (requiresAdvancedEnglishOnly)
+        {
+            // Garante "Advanced English" e rebaixa fluência inventada.
+            AtsLanguageEnforcer.EnsureAdvancedEnglish(node, atsLanguage, profile.RawText);
+        }
         return JsonSerializer.Deserialize<AtsResumePayload>(node?.ToJsonString() ?? cleaned, JsonOptions)
             ?? throw new InvalidOperationException("Não foi possível gerar o currículo ATS em JSON válido.");
     }

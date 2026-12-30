@@ -40,6 +40,8 @@ export interface JobFitAnalysis {
   vagas_similares_padroes?: string[];
   // Formato atual: uma única resposta. Objeto é o formato legado.
   resposta_recrutador?: string | { linkedin?: string; whatsapp?: string };
+  // Carta de apresentação persistida (spec 002); reabrir não gera nova chamada.
+  carta_apresentacao?: string;
 }
 
 export interface JobOfferResponse {
@@ -212,4 +214,42 @@ export interface StudyTopic {
   questionsAnswered: number;
   questionsEvaluated: number;
   progressPercent: number;
+}
+
+/** Auditoria determinística de PDF externo (spec 001, POST /api/ats-checker). */
+export type AtsCheckerCheckStatus = 'pass' | 'warn' | 'fail';
+
+export interface AtsCheckerCheck {
+  code: string;
+  status: AtsCheckerCheckStatus | string;
+  /** true = inferência de layout, rotulada como heurística na UI. */
+  heuristic: boolean;
+  evidence: Record<string, number>;
+  items: string[];
+}
+
+export interface AtsCheckerKeywordSummary {
+  total: number;
+  present: number;
+  missing: string[];
+}
+
+export interface AtsCheckerReport {
+  score: number;
+  pageCount: number;
+  wordCount: number;
+  fileSizeBytes: number;
+  jobId: number | null;
+  keywords: AtsCheckerKeywordSummary | null;
+  checks: AtsCheckerCheck[];
+  generatedAt: string;
+}
+
+/** Carta de apresentação gerada por vaga (spec 002). Nada é enviado. */
+export interface CoverLetterResponse {
+  jobId: number;
+  language: 'en' | 'pt' | string;
+  coverLetter: string;
+  removedUnevidencedTerms: string[];
+  generatedAt: string;
 }

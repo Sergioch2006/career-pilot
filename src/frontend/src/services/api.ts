@@ -1,6 +1,8 @@
 import i18n from '../i18n';
 import type {
+  AtsCheckerReport,
   AtsResumePreviewResponse,
+  CoverLetterResponse,
   JobOfferResponse,
   ProfileQaItem,
   ProfileResponse,
@@ -29,6 +31,36 @@ async function parseErrorMessage(response: Response): Promise<string> {
     return data.error || data.message || `HTTP ${response.status}`;
   } catch {
     return `HTTP ${response.status}`;
+  }
+}
+
+/** Erro de API com `code` estável do backend, para a UI traduzir (i18n). */
+export class ApiError extends Error {
+  readonly code?: string;
+  readonly status: number;
+
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
+async function parseApiError(response: Response): Promise<ApiError> {
+  try {
+    const data = (await response.json()) as {
+      error?: string;
+      message?: string;
+      code?: string;
+    };
+    return new ApiError(
+      data.error || data.message || `HTTP ${response.status}`,
+      response.status,
+      data.code,
+    );
+  } catch {
+    return new ApiError(`HTTP ${response.status}`, response.status);
   }
 }
 
@@ -494,4 +526,43 @@ export async function updateStudyTopicStatus(
   });
   if (!response.ok) throw new Error(await parseErrorMessage(response));
   return (await response.json()) as StudyTopic;
+}
+
+/**
+ * Auditoria determinística de PDF externo (spec 001). O arquivo vai só
+ * nesta requisição: o backend audita em memória e nada é persistido.
+ * `jobId` opcional liga o check de keywords contra a vaga.
+ */
+export async function auditAtsPdf(
+  file: File,
+  jobId?: number | null,
+): Promise<AtsCheckerReport> {
+  const formData = new FormData();
+  formData.append('file', file);
+  if (jobId != null) {
+    formData.append('jobId', String(jobId));
+  }
+  const response = await apiFetch('/api/ats-checker', {
+    method: 'POST',
+    body: formData,
+  });
+  if (!response.ok) {
+    throw await parseApiError(response);
+  }
+  return (await response.json()) as AtsCheckerReport;
+}
+
+/**
+ * Gera (ou regera) a carta de apresentação da vaga (spec 002). O texto
+ * volta editável e fica persistido em `fitAnalysis.carta_apresentacao`;
+ * nada é enviado para fora — quem envia é o usuário.
+ */
+export async function generateCoverLetter(jobId: number): Promise<CoverLetterResponse> {
+  const response = await apiFetch(`/api/jobs/${jobId}/cover-letter`, {
+    method: 'POST',
+  });
+  if (!response.ok) {
+    throw await parseApiError(response);
+  }
+  return (await response.json()) as CoverLetterResponse;
 }

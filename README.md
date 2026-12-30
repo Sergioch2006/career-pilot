@@ -56,6 +56,16 @@ gaps. CareerPilot turns that into a pipeline with explicit rules:
   pages, 24–32 skills, all experiences in reverse-chronological order, and the
   vacancy's exact terminology when evidenced. The résumé title is always the
   candidate's professional title, never the vacancy title or company.
+  - **Résumé language is decided deterministically, not by the model**: a
+    vacancy written in English, or one requiring fluent or advanced
+    English (even when the posting itself is in Portuguese), produces an
+    English résumé; otherwise it stays in Portuguese. The claimed level
+    follows the required/evidenced level: an advanced-only requirement
+    claims "Advanced English", never fluency. Technical terms keep the
+    vacancy's exact spelling, while natural-language phrases follow the
+    résumé language ("Inglês fluente" ↔ "Fluent English", "Inglês
+    avançado" ↔ "Advanced English") in generation, keyword injection,
+    and the coverage report.
   - **Deterministic guards** inject evidenced keywords the model omitted
     (with the vacancy's exact spelling) and strip invented skills, correcting
     near-miss variants to the evidenced one.
@@ -80,6 +90,16 @@ gaps. CareerPilot turns that into a pipeline with explicit rules:
   vacancies (full description + origin metadata) via API or a watched folder,
   idempotently by external ID, and read back match, gaps, and the generated
   ATS PDF. Malformed items are quarantined per item without failing the batch.
+- **ATS Checker** — deterministic, AI-free audit of an existing résumé PDF
+  (extractable text, contact info, sections, layout heuristics labeled as
+  heuristics, clichés, personal-data categories, and optional keyword
+  comparison against a tracked vacancy). The uploaded PDF is audited in
+  memory and never persisted.
+- **Cover letter per vacancy** — generated in the vacancy's language from
+  profile evidence only, with deterministic guards (unevidenced skills
+  removed and reported, honest English level), persisted next to the
+  analysis for reuse, editable with copy/download. Nothing is sent
+  automatically.
 - **Bilingual UI** — PT-BR / EN-US switching (`react-i18next`), with the active
   language propagated to backend AI prompts.
 

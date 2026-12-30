@@ -9,6 +9,7 @@
       "profile": "Meu Perfil",
       "interview": "Entrevista",
       "jobs": "Vagas & ATS",
+      "atsChecker": "Auditar PDF",
       "reply": "Resposta",
       "analyzeCta": "Analisar Vaga",
       "prep": "Preparação"
@@ -209,6 +210,192 @@
     "milestonesPrepHint": "Ligação com a Preparação: respostas promovidas de lá já entram no ATS via ProfileQA, sem precisar selecionar aqui.",
     "milestonesGapsWithout": "Gaps sem aprendizado correspondente — candidatos a pergunta na Preparação: {{gaps}}."
   },
+  "atsChecker": {
+    "title": "ATS Checker — auditoria de PDF",
+    "subtitle": "Auditoria determinística (sem IA) de um currículo em PDF já existente: texto extraível, contato, seções, layout, clichês e, se quiser, keywords de uma vaga.",
+    "privacyNote": "O PDF é auditado em memória nesta máquina e não é salvo em disco nem no banco. Nada é enviado para fora.",
+    "dropTitle": "Arraste o PDF do currículo para cá",
+    "dropHint": "ou selecione o arquivo abaixo. Só PDF, até 10 MB.",
+    "fileLabel": "Arquivo PDF do currículo",
+    "selectedFile": "Arquivo selecionado: {{name}} ({{size}})",
+    "removeFile": "Remover arquivo",
+    "jobLabel": "Comparar keywords com uma vaga (opcional)",
+    "jobNone": "Sem vaga — só a auditoria do PDF",
+    "auditButton": "Auditar currículo",
+    "auditing": "Auditando...",
+    "scoreLabel": "Score ATS",
+    "scoreValue": "{{score}} de 100",
+    "summary": {
+      "pageCount": "Páginas",
+      "wordCount": "Palavras",
+      "fileSize": "Tamanho do arquivo",
+      "generatedAt": "Auditado em {{date}}"
+    },
+    "keywordsTitle": "Keywords da vaga",
+    "keywordsSummary": "{{present}} de {{total}} termos da vaga presentes no PDF",
+    "missingKeywords": "Termos ausentes",
+    "noMissingKeywords": "Nenhum termo da vaga ausente no PDF.",
+    "groups": {
+      "fail": "Precisa corrigir",
+      "warn": "Atenção",
+      "pass": "Aprovado"
+    },
+    "status": {
+      "pass": "Aprovado",
+      "warn": "Atenção",
+      "fail": "Falhou"
+    },
+    "heuristic": "Heurística de layout",
+    "heuristicNote": "Inferência a partir das posições do texto no PDF — confira a evidência antes de concluir.",
+    "evidenceLabel": "Evidência",
+    "itemsLabel": "Detalhes",
+    "units": {
+      "bytes": "bytes",
+      "kb": "KB",
+      "mb": "MB"
+    },
+    "checks": {
+      "extractable_text": {
+        "title": "Texto extraível",
+        "description": "Se o ATS consegue ler o texto do PDF (PDF-imagem/scan falha aqui)."
+      },
+      "contact_email": {
+        "title": "E-mail de contato",
+        "description": "Um e-mail legível no texto para o recrutador responder."
+      },
+      "contact_phone": {
+        "title": "Telefone de contato",
+        "description": "Um telefone legível no texto do currículo."
+      },
+      "contact_link": {
+        "title": "Link de perfil",
+        "description": "Link de LinkedIn/GitHub ou similar no texto."
+      },
+      "section_headings": {
+        "title": "Seções do currículo",
+        "description": "Títulos de seção reconhecíveis (experiência, formação, skills...)."
+      },
+      "page_count": {
+        "title": "Número de páginas",
+        "description": "Ideal: 1 a 3 páginas; 4 é atenção, mais que isso falha."
+      },
+      "word_count": {
+        "title": "Número de palavras",
+        "description": "Densidade de conteúdo legível pelo ATS."
+      },
+      "file_size": {
+        "title": "Tamanho do arquivo",
+        "description": "PDF pesado demais pode ser recusado por portais."
+      },
+      "action_verbs": {
+        "title": "Verbos de ação",
+        "description": "Bullets começando com verbos de ação (PT/EN)."
+      },
+      "quantification": {
+        "title": "Resultados quantificados",
+        "description": "Números, percentuais e valores que provam impacto."
+      },
+      "cliches": {
+        "title": "Clichês",
+        "description": "Frases genéricas que não provam nada (ex.: \"proativo\")."
+      },
+      "word_repetition": {
+        "title": "Repetição de palavras",
+        "description": "Palavra de conteúdo repetida em excesso."
+      },
+      "personal_data": {
+        "title": "Dados pessoais desnecessários",
+        "description": "Estado civil, nacionalidade, nascimento, CPF/RG — só categorias, sem valores."
+      },
+      "date_consistency": {
+        "title": "Consistência de datas",
+        "description": "Períodos invertidos, datas futuras ou formatos misturados."
+      },
+      "layout_columns": {
+        "title": "Colunas (layout)",
+        "description": "Texto em colunas pode embaralhar a leitura do ATS."
+      },
+      "layout_tables": {
+        "title": "Tabelas (layout)",
+        "description": "Linhas com cara de tabela podem quebrar a extração."
+      },
+      "layout_icons_images": {
+        "title": "Ícones e imagens (layout)",
+        "description": "Ícones/foto não são lidos pelo ATS e podem atrapalhar."
+      },
+      "fonts": {
+        "title": "Fontes",
+        "description": "Fontes fora do padrão podem virar texto ilegível."
+      },
+      "headers_footers": {
+        "title": "Cabeçalho e rodapé",
+        "description": "Contato em cabeçalho/rodapé repetido pode ser ignorado pelo ATS."
+      },
+      "keywords": {
+        "title": "Keywords da vaga",
+        "description": "Termos da stack da vaga presentes no PDF auditado."
+      }
+    },
+    "evidence": {
+      "words": "Palavras",
+      "characters": "Caracteres",
+      "pagesWithText": "Páginas com texto",
+      "pages": "Páginas",
+      "emails": "E-mails encontrados",
+      "phones": "Telefones encontrados",
+      "links": "Links encontrados",
+      "profileLinks": "Links de perfil",
+      "sections": "Seções encontradas",
+      "bytes": "Tamanho",
+      "distinctVerbs": "Verbos distintos",
+      "occurrences": "Ocorrências",
+      "quantifiedResults": "Resultados quantificados",
+      "cliches": "Clichês encontrados",
+      "topWordCount": "Repetições da palavra mais repetida",
+      "limit": "Limite",
+      "categories": "Categorias encontradas",
+      "marital_status": "Estado civil",
+      "nationality": "Nacionalidade",
+      "date_of_birth": "Data de nascimento",
+      "government_id": "Documento (CPF/RG)",
+      "ranges": "Períodos encontrados",
+      "invertedRanges": "Períodos invertidos",
+      "futureRanges": "Datas futuras",
+      "formats": "Formatos de data",
+      "pagesWithColumns": "Páginas com colunas",
+      "tableLikeRows": "Linhas com cara de tabela",
+      "images": "Imagens",
+      "symbolGlyphs": "Símbolos/ícones (glifos)",
+      "distinctFonts": "Fontes distintas",
+      "nonStandardFonts": "Fontes não padrão",
+      "repeatedEdgeLines": "Linhas repetidas no topo/rodapé",
+      "total": "Total",
+      "present": "Presentes",
+      "missing": "Ausentes",
+      "coveragePercent": "Cobertura"
+    },
+    "itemLabels": {
+      "experience": "Experiência",
+      "education": "Formação",
+      "skills": "Habilidades",
+      "summary": "Resumo",
+      "languages": "Idiomas",
+      "certifications": "Certificações",
+      "marital_status": "Estado civil",
+      "nationality": "Nacionalidade",
+      "date_of_birth": "Data de nascimento",
+      "government_id": "Documento (CPF/RG)"
+    },
+    "errors": {
+      "file_required": "Selecione um arquivo PDF para auditar.",
+      "file_too_large": "Arquivo acima de 10 MB. Envie um PDF menor.",
+      "not_a_pdf": "O arquivo não é um PDF válido.",
+      "invalid_pdf": "Não foi possível ler este PDF (corrompido ou ilegível).",
+      "job_not_found": "A vaga selecionada não foi encontrada.",
+      "generic": "Erro ao auditar o PDF.",
+      "loadJobsFailed": "Não foi possível carregar as vagas para comparação; a auditoria sem vaga continua disponível."
+    }
+  },
   "reply": {
     "title": "Resposta ao Recrutador",
     "subtitle": "Uma única mensagem profissional pronta para colar, no mesmo idioma da vaga.",
@@ -224,6 +411,26 @@
     "errors": {
       "loadFailed": "Erro ao carregar vagas.",
       "generateFailed": "Erro ao gerar resposta."
+    },
+    "coverLetter": {
+      "title": "Carta de apresentação",
+      "subtitle": "Carta por vaga, no idioma da vaga, só com evidência do perfil. Editável antes de qualquer uso.",
+      "generateButton": "Gerar carta de apresentação",
+      "regenerateButton": "Regerar carta de apresentação",
+      "generating": "Gerando carta...",
+      "empty": "Esta vaga ainda não possui carta de apresentação. Gere uma para revisar e editar aqui.",
+      "label": "Carta de apresentação (editável)",
+      "copy": "Copiar carta",
+      "copied": "Carta copiada!",
+      "download": "Baixar .txt",
+      "languageEn": "Inglês",
+      "languagePt": "Português",
+      "languageBadge": "Idioma da carta: {{language}}",
+      "removedTermsTitle": "Termos sem evidência removidos pelas guardas:",
+      "noSendNote": "Nada é enviado automaticamente: revise, edite e envie você mesmo onde a candidatura pede.",
+      "errors": {
+        "generateFailed": "Erro ao gerar a carta de apresentação."
+      }
     }
   },
   "prep": {

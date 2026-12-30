@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Briefcase, Ghost, MessageSquareText, Send, Sparkles, UserCircle2, Dumbbell } from 'lucide-react';
+import { Briefcase, FileSearch, Ghost, MessageSquareText, Send, Sparkles, UserCircle2, Dumbbell } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PrepPage } from './components/PrepPage';
 import { JobOffersPage } from './components/JobOffersPage';
 import { ProfileImportPage } from './components/ProfileImportPage';
 import { ProfileInterviewPage } from './components/ProfileInterviewPage';
+import { AtsCheckerPage } from './components/AtsCheckerPage';
 import { RecruiterReplyPage } from './components/RecruiterReplyPage';
 import { getLatestProfile } from './services/api';
 import type { ProfileResponse } from './types/api';
 
-type Tab = 'profile' | 'interview' | 'jobs' | 'prep' | 'reply';
+type Tab = 'profile' | 'interview' | 'jobs' | 'atsChecker' | 'prep' | 'reply';
 
 export function App() {
   const { t, i18n } = useTranslation();
@@ -90,6 +91,19 @@ export function App() {
             >
               <Briefcase className="h-3.5 w-3.5" />
               <span>{t('app.nav.jobs')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('atsChecker')}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                activeTab === 'atsChecker'
+                  ? 'bg-violet-600 text-white shadow-[0_0_12px_rgba(139,92,246,0.45)]'
+                  : 'text-slate-300 hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              <FileSearch className="h-3.5 w-3.5" />
+              <span>{t('app.nav.atsChecker')}</span>
             </button>
 
             <button
@@ -190,6 +204,7 @@ export function App() {
         )}
         {activeTab === 'interview' && <ProfileInterviewPage key={`interview-${dataVersion}`} />}
         {activeTab === 'jobs' && <JobOffersPage key={`jobs-${dataVersion}`} />}
+        {activeTab === 'atsChecker' && <AtsCheckerPage key={`ats-checker-${dataVersion}`} />}
         {activeTab === 'prep' && <PrepPage key={`prep-${dataVersion}`} />}
           {activeTab === 'reply' && <RecruiterReplyPage key={`reply-${dataVersion}`} />}
       </main>

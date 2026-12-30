@@ -9,6 +9,12 @@
 - Engenharia de Plataforma: Chamadas de IA passam pelo decorador de resiliência (Polly: retry, circuit breaker, fallback) e registram telemetria de tokens/latência/custo (OpenTelemetry + `AiExecutionLogs`), com validação por testes automatizados (Evaluation Gates em `tests/CareerPilot.Evals`). MCP existe apenas como configuração/opções; ferramentas externas de fetch/browser via MCP não são oferecidas ao LLM (endurecimento de 2026-12-27).
 - Internacionalização (i18n): Todo texto visível no Frontend deve usar `react-i18next` (nunca textos fixos no código), com suporte completo a `PT-br` e `EN-us` via seletor persistente no cabeçalho.
 
+## Spec-Driven Development (SDD)
+- Estrutura em `specs/` (aprovada pelo usuário em 2026-12-30, vigente): `specs/README.md` (fluxo e hierarquia de fontes), `specs/constitution.md` (princípios duráveis) e `specs/templates/` (`spec.md`, `plan.md`, `tasks.md`).
+- Antes de qualquer mudança de comportamento, contrato de API, modelo de dados, prompt/roteamento de IA ou regra de negócio, ler `specs/constitution.md` e a spec/plan/tasks da feature (`specs/NNN-feature/`); implementar só o que a spec cobre, atualizar `tasks.md` durante a execução e atualizar spec/plan em caso de desvio — nunca deixar a spec descrevendo um sistema que não existe.
+- Hierarquia: segurança/limites permanentes do usuário > instrução direta do usuário (contradição com a spec = proposta de emenda, sinalizar) > constituição + spec da feature > este `AGENTS.md` (operação vigente) > README/memória do agente. Conflito entre fontes é sinalizado ao usuário, nunca resolvido em silêncio.
+- Bugfix localizado e ajuste de texto não precisam de spec nova; o restante segue o fluxo specify → clarify → plan → tasks → implement → verify de `specs/README.md`. Nenhuma dúvida `[NEEDS CLARIFICATION]` aberta vai para a implementação.
+
 ## Papéis dos Agentes
 Papéis de trabalho para agentes de código neste repositório (não são serviços nem agentes em execução no app; skills relacionadas em `.agent/skills/`):
 1. **@Architect**: Define estrutura de pastas, tabelas do banco e contratos da API.
@@ -27,16 +33,17 @@ Papéis de trabalho para agentes de código neste repositório (não são servi�
 - Respostas do módulo de Preparação só chegam ao perfil por **promoção explícita** aprovada pelo usuário (com opção de salvar também como aprendizado para o ATS). Nenhum fluxo automático altera perfil, currículo-base ou ATS a partir da preparação.
 - **Plano de Estudos** (card na aba Preparação, 2026-12-29): tópicos de gap semeados de forma idempotente por slug (`StudyPlanSeed`, preserva o status editado pelo usuário: NaoIniciado/Estudando/Atestado), com links e progresso das perguntas vinculadas por `PrepQuestion.Topic`. Mudar status não escreve em perfil/currículo/ATS; a única ponte segue sendo a promoção explícita.
 
-### Currículo ATS (ats-rich-v4 / ats-qwen4-nothink-v5)
+### Currículo ATS (ats-rich-v4 / ats-qwen4-nothink-v5 / ats-lang-v7)
 - Regra do usuário (2026-12-28): **não economizar conteúdo nem keywords do ATS; economizar queries de IA.**
 - Alvo: **2 páginas cheias** (até 3; nunca 1 página enxuta). Todas as experiências profissionais em ordem cronológica reversa, desde 2008.
 - Orçamento: **24–32 skills**, bullets 6/3 (experiências relevantes/demais), 4 experiências relevantes em destaque.
-- Usar a **terminologia exata da vaga** (requisitos + desejáveis + stack) somente quando houver evidência no inventário, incluindo forma por extenso + sigla e o termo exato "Inglês fluente" quando a vaga o pedir e houver evidência. Sem evidência, sem termo.
+- Usar a **terminologia exata da vaga** (requisitos + desejáveis + stack) somente quando houver evidência no inventário, incluindo forma por extenso + sigla. Sem evidência, sem termo.
+- **Idioma do ATS** (regra do usuário, 2026-12-29, correção 15:08; `AtsLanguageDetector`, determinístico, sem LLM): vaga em inglês **ou** exigindo inglês fluente **ou avançado** ("inglês fluente", "fluência em inglês", "fluent English", "inglês avançado", "advanced English", "advanced proficiency in English" etc. no título/descrição/requisitos) gera ATS **em inglês**; nos demais casos, em português. O usuário tem **inglês avançado** (6+ anos em multinacionais, comunicação diária em inglês) — inglês básico/intermediário sozinho não muda o idioma. Nível afirmado segue o exigido/comprovado: vaga que exige só avançado afirma **"Advanced English"** e nunca fluência (guarda determinística rebaixa "Fluent English" do payload para "Advanced English"); vaga que exige fluente afirma "Fluent English". Descrição em inglês é detectada por stopwords PT×EN. Termo técnico mantém a grafia exata da vaga; frase em linguagem natural segue o idioma do currículo ("Inglês fluente" ↔ "Fluent English", "Inglês avançado" ↔ "Advanced English") na geração, na injeção de keyword e na cobertura (equivalência conta como presença nos dois sentidos). Headings, `lang` do HTML, nome do arquivo e `target_title` acompanham o idioma.
 - Guardas determinísticas obrigatórias: **injeção de keyword** (termo da stack evidenciado no inventário e omitido pelo modelo é injetado com a grafia exata da vaga) e **remoção de skill inventada** (ex.: AKS, Datadog, SAP S/4HANA quando a evidência é SAP HANA — corrigir para a variante evidenciada).
 - Relatório de cobertura separa termo **ausente** de termo **ausente mas presente no inventário (omissão do recorte)**, com destaque visual para a omissão.
 - `target_title` é sempre o **título profissional do usuário**, nunca o título da vaga nem o nome da empresa; guarda com fallback para o headline do perfil.
 - **Sem seção "Projetos Relevantes"** no ATS; experiências profissionais no lugar.
-- Fingerprint de cache vigente: `ats-rich-v4` + `ats-qwen4-nothink-v5`; mudança de formato/modelo exige bump para regenerar caches antigos na próxima abertura.
+- Fingerprint de cache vigente: `ats-rich-v4` + `ats-qwen4-nothink-v5` + `ats-lang-v7` (+ idioma detectado); mudança de formato/modelo/idioma exige bump para regenerar caches antigos na próxima abertura.
 - Geração do PDF: HTML → Playwright/Chromium (A4). PdfPig é só para leitura/extração de PDF, não geração.
 
 ### Roteamento de IA (não alterar sem aprovação do usuário)
@@ -62,6 +69,10 @@ IDs de modelo podem viver na configuração local (`appsettings.Development.json
 - `GpuOrchestrator`: semáforo + contagem de uso; **só para o que ele mesmo iniciou**; nunca mata processo manual do usuário; nunca disputa a GPU — conflito vira fallback com motivo registrado (`gpu_busy_magnitude` / `gpu_busy_kev` / `gpu_busy_vram`).
 - Ciclo de vida sob demanda: lazy-start no primeiro uso e idle-stop (Kev ~10 min, Magnitude ~15 min), liberando a VRAM. Scan das 09:00/15:00 não usa Magnitude.
 - Detalhes e scripts manuais em `docs/gpu-orchestrator.md`.
+
+### ATS Checker e carta de apresentação (specs 001/002, 2026-12-30)
+- **ATS Checker** (aba "Auditar PDF"): auditoria determinística, sem IA, de PDF externo (`POST /api/ats-checker`, multipart ≤ 10 MB, `jobId` opcional para keywords). O PDF é auditado em memória e **nunca persistido**; checks com códigos neutros traduzidos no frontend (PT-br/EN-us), heurísticas de layout rotuladas como heurísticas, erros por `code` estável.
+- **Carta de apresentação** (mesma aba da resposta ao recrutador): `POST /api/jobs/{id}/cover-letter`, idioma pela regra vigente do ATS, guardas determinísticas (skill sem evidência removida e reportada, inglês honesto), persistida em `FitAnalysisJson.carta_apresentacao` para reuso sem nova chamada. Texto editável, copiar/baixar `.txt`; **nada é enviado** — quem envia é o usuário.
 
 ### Testes E2E Playwright (regras CaseFlow QA Lab)
 - Plano de testes escrito antes do código (`TEST-PLAN.md`, seção E2E); suíte gerada com IA e revisada.

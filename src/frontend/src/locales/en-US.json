@@ -9,6 +9,7 @@
       "profile": "My Profile",
       "interview": "Interview",
       "jobs": "Jobs & ATS",
+      "atsChecker": "Audit PDF",
       "reply": "Reply",
       "analyzeCta": "Analyze Job",
       "prep": "Preparation"
@@ -209,6 +210,192 @@
     "milestonesPrepHint": "Preparation link: answers promoted from there already enter the ATS via ProfileQA, no selection needed here.",
     "milestonesGapsWithout": "Gaps with no matching learning — candidates for a Preparation question: {{gaps}}."
   },
+  "atsChecker": {
+    "title": "ATS Checker — PDF audit",
+    "subtitle": "Deterministic audit (no AI) of an existing résumé PDF: extractable text, contact info, sections, layout, clichés and, optionally, a job's keywords.",
+    "privacyNote": "The PDF is audited in memory on this machine and is not saved to disk or the database. Nothing is sent anywhere.",
+    "dropTitle": "Drag the résumé PDF here",
+    "dropHint": "or select the file below. PDF only, up to 10 MB.",
+    "fileLabel": "Résumé PDF file",
+    "selectedFile": "Selected file: {{name}} ({{size}})",
+    "removeFile": "Remove file",
+    "jobLabel": "Compare keywords with a job (optional)",
+    "jobNone": "No job — PDF audit only",
+    "auditButton": "Audit résumé",
+    "auditing": "Auditing...",
+    "scoreLabel": "ATS score",
+    "scoreValue": "{{score}} out of 100",
+    "summary": {
+      "pageCount": "Pages",
+      "wordCount": "Words",
+      "fileSize": "File size",
+      "generatedAt": "Audited on {{date}}"
+    },
+    "keywordsTitle": "Job keywords",
+    "keywordsSummary": "{{present}} of {{total}} job terms present in the PDF",
+    "missingKeywords": "Missing terms",
+    "noMissingKeywords": "No job term is missing from the PDF.",
+    "groups": {
+      "fail": "Needs fixing",
+      "warn": "Warning",
+      "pass": "Passed"
+    },
+    "status": {
+      "pass": "Passed",
+      "warn": "Warning",
+      "fail": "Failed"
+    },
+    "heuristic": "Layout heuristic",
+    "heuristicNote": "Inferred from text positions in the PDF — check the evidence before concluding.",
+    "evidenceLabel": "Evidence",
+    "itemsLabel": "Details",
+    "units": {
+      "bytes": "bytes",
+      "kb": "KB",
+      "mb": "MB"
+    },
+    "checks": {
+      "extractable_text": {
+        "title": "Extractable text",
+        "description": "Whether an ATS can read the PDF text (image/scanned PDFs fail here)."
+      },
+      "contact_email": {
+        "title": "Contact email",
+        "description": "A readable email address in the text for the recruiter to reply to."
+      },
+      "contact_phone": {
+        "title": "Contact phone",
+        "description": "A readable phone number in the résumé text."
+      },
+      "contact_link": {
+        "title": "Profile link",
+        "description": "A LinkedIn/GitHub or similar link in the text."
+      },
+      "section_headings": {
+        "title": "Résumé sections",
+        "description": "Recognizable section headings (experience, education, skills...)."
+      },
+      "page_count": {
+        "title": "Page count",
+        "description": "Ideal: 1 to 3 pages; 4 is a warning, more than that fails."
+      },
+      "word_count": {
+        "title": "Word count",
+        "description": "Density of ATS-readable content."
+      },
+      "file_size": {
+        "title": "File size",
+        "description": "An oversized PDF may be rejected by job portals."
+      },
+      "action_verbs": {
+        "title": "Action verbs",
+        "description": "Bullets starting with action verbs (PT/EN)."
+      },
+      "quantification": {
+        "title": "Quantified results",
+        "description": "Numbers, percentages and amounts that prove impact."
+      },
+      "cliches": {
+        "title": "Clichés",
+        "description": "Generic phrases that prove nothing (e.g. \"proactive\")."
+      },
+      "word_repetition": {
+        "title": "Word repetition",
+        "description": "A content word repeated excessively."
+      },
+      "personal_data": {
+        "title": "Unnecessary personal data",
+        "description": "Marital status, nationality, date of birth, government ID — categories only, no values."
+      },
+      "date_consistency": {
+        "title": "Date consistency",
+        "description": "Inverted ranges, future dates or mixed formats."
+      },
+      "layout_columns": {
+        "title": "Columns (layout)",
+        "description": "Multi-column text can scramble ATS reading order."
+      },
+      "layout_tables": {
+        "title": "Tables (layout)",
+        "description": "Table-like rows can break text extraction."
+      },
+      "layout_icons_images": {
+        "title": "Icons and images (layout)",
+        "description": "Icons/photos are not read by an ATS and can get in the way."
+      },
+      "fonts": {
+        "title": "Fonts",
+        "description": "Non-standard fonts can turn into unreadable text."
+      },
+      "headers_footers": {
+        "title": "Headers and footers",
+        "description": "Contact info in repeated headers/footers may be ignored by an ATS."
+      },
+      "keywords": {
+        "title": "Job keywords",
+        "description": "Terms from the job stack present in the audited PDF."
+      }
+    },
+    "evidence": {
+      "words": "Words",
+      "characters": "Characters",
+      "pagesWithText": "Pages with text",
+      "pages": "Pages",
+      "emails": "Emails found",
+      "phones": "Phones found",
+      "links": "Links found",
+      "profileLinks": "Profile links",
+      "sections": "Sections found",
+      "bytes": "Size",
+      "distinctVerbs": "Distinct verbs",
+      "occurrences": "Occurrences",
+      "quantifiedResults": "Quantified results",
+      "cliches": "Clichés found",
+      "topWordCount": "Repetitions of the most repeated word",
+      "limit": "Limit",
+      "categories": "Categories found",
+      "marital_status": "Marital status",
+      "nationality": "Nationality",
+      "date_of_birth": "Date of birth",
+      "government_id": "Government ID",
+      "ranges": "Date ranges found",
+      "invertedRanges": "Inverted ranges",
+      "futureRanges": "Future dates",
+      "formats": "Date formats",
+      "pagesWithColumns": "Pages with columns",
+      "tableLikeRows": "Table-like rows",
+      "images": "Images",
+      "symbolGlyphs": "Symbols/icons (glyphs)",
+      "distinctFonts": "Distinct fonts",
+      "nonStandardFonts": "Non-standard fonts",
+      "repeatedEdgeLines": "Repeated top/bottom lines",
+      "total": "Total",
+      "present": "Present",
+      "missing": "Missing",
+      "coveragePercent": "Coverage"
+    },
+    "itemLabels": {
+      "experience": "Experience",
+      "education": "Education",
+      "skills": "Skills",
+      "summary": "Summary",
+      "languages": "Languages",
+      "certifications": "Certifications",
+      "marital_status": "Marital status",
+      "nationality": "Nationality",
+      "date_of_birth": "Date of birth",
+      "government_id": "Government ID"
+    },
+    "errors": {
+      "file_required": "Select a PDF file to audit.",
+      "file_too_large": "File is over 10 MB. Send a smaller PDF.",
+      "not_a_pdf": "The file is not a valid PDF.",
+      "invalid_pdf": "This PDF could not be read (corrupt or unreadable).",
+      "job_not_found": "The selected job was not found.",
+      "generic": "Error auditing the PDF.",
+      "loadJobsFailed": "Jobs could not be loaded for comparison; auditing without a job is still available."
+    }
+  },
   "reply": {
     "title": "Recruiter Reply",
     "subtitle": "A single professional message ready to paste, in the same language as the job posting.",
@@ -224,6 +411,26 @@
     "errors": {
       "loadFailed": "Error loading jobs.",
       "generateFailed": "Error generating reply."
+    },
+    "coverLetter": {
+      "title": "Cover letter",
+      "subtitle": "A per-job letter in the job's language, using only profile evidence. Editable before any use.",
+      "generateButton": "Generate cover letter",
+      "regenerateButton": "Regenerate cover letter",
+      "generating": "Generating letter...",
+      "empty": "This job does not have a cover letter yet. Generate one to review and edit here.",
+      "label": "Cover letter (editable)",
+      "copy": "Copy letter",
+      "copied": "Letter copied!",
+      "download": "Download .txt",
+      "languageEn": "English",
+      "languagePt": "Portuguese",
+      "languageBadge": "Letter language: {{language}}",
+      "removedTermsTitle": "Unevidenced terms removed by the guards:",
+      "noSendNote": "Nothing is sent automatically: review, edit and send it yourself wherever the application asks.",
+      "errors": {
+        "generateFailed": "Error generating the cover letter."
+      }
     }
   },
   "prep": {

@@ -29,7 +29,7 @@ desenvolvimento (5173), que tem proxy para o backend e os dados reais.
 
 ## Cobertura v1
 
-- `smoke.spec.ts` â€” carga, selo de perfil ativo, navegaÃ§Ã£o das 5 abas.
+- `smoke.spec.ts` â€” carga, selo de perfil ativo, navegaÃ§Ã£o das 6 abas.
 - `jobs.spec.ts` â€” card (match/origem/forÃ§as/gaps), funil persistindo
   apÃ³s reload no estado mockado, painel de telemetria
   (operaÃ§Ã£o/provedor/modelo/custo, badge de fallback).
@@ -41,3 +41,9 @@ desenvolvimento (5173), que tem proxy para o backend e os dados reais.
   por padrÃ£o; roda sÃ³ com `CAREERPILOT_E2E_REAL_AI=1` e o Vite em 5173.
   NÃ£o dispara IA nem altera dado.
 
+- `ats-checker.spec.ts` - auditoria de PDF (spec 001) com/sem vaga,
+  relatorio agrupado por status, heuristica rotulada, erro traduzido
+  pelo `code` e interface em ingles; multipart respondido pelo mock.
+- `cover-letter.spec.ts` - carta de apresentacao (spec 002) na aba da
+  resposta: persistida ao abrir sem gerar, regeracao com badge de
+  idioma e termos removidos, edicao, copia e download `.txt`.

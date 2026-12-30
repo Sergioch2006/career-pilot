@@ -60,6 +60,9 @@ function makeJob() {
           plano_estudo: 'Estudar Container Apps e AKS (fixture E2E).',
         },
       ],
+      resposta_recrutador: 'Olá, obrigado pelo contato (fixture E2E).',
+      carta_apresentacao:
+        'Prezada equipe,\n\nCarta persistida da fixture E2E, sem nova chamada.',
     },
     createdAt: '2026-12-28T12:00:00Z',
     sourceMailbox: 'Gmail',
@@ -214,6 +217,59 @@ const rubricJson = JSON.stringify({
   melhorias: ['Citar o índice criado'],
 });
 
+/**
+ * Relatório do ATS Checker (spec 001) na fixture: score fixo, um check de
+ * cada status, heurística de layout rotulada e keywords só quando a vaga
+ * vai no multipart — como no backend real.
+ */
+function makeAtsCheckerReport(withJob: boolean) {
+  const checks = [
+    {
+      code: 'extractable_text',
+      status: 'pass',
+      heuristic: false,
+      evidence: { words: 913, characters: 6120, pagesWithText: 2, pages: 2 },
+      items: [] as string[],
+    },
+    {
+      code: 'layout_columns',
+      status: 'warn',
+      heuristic: true,
+      evidence: { pagesWithColumns: 1, pages: 2 },
+      items: [] as string[],
+    },
+    {
+      code: 'contact_phone',
+      status: 'fail',
+      heuristic: false,
+      evidence: { phones: 0 },
+      items: [] as string[],
+    },
+  ];
+  if (withJob) {
+    checks.push({
+      code: 'keywords',
+      status: 'warn',
+      heuristic: false,
+      evidence: { total: 12, present: 9, missing: 3, coveragePercent: 75 },
+      items: ['Kafka'],
+    });
+  }
+  return {
+    score: 82,
+    pageCount: 2,
+    wordCount: 913,
+    fileSizeBytes: 184320,
+    jobId: withJob ? 101 : null,
+    keywords: withJob ? { total: 12, present: 9, missing: ['Kafka'] } : null,
+    checks,
+    generatedAt: '2026-12-30T15:00:00Z',
+  };
+}
+
+const generatedCoverLetter =
+  'Dear Hiring Team,\n\nGenerated cover letter from the E2E fixture.';
+
 async function installMockApi(page: Page): Promise<MockApi> {
   const requests: RecordedRequest[] = [];
   const unexpected: RecordedRequest[] = [];
@@ -302,6 +358,27 @@ async function installMockApi(page: Page): Promise<MockApi> {
         evaluationModel: 'modelo-local-teste',
       }));
       return json(route, prepQuestion);
+    }
+
+    if (method === 'POST' && path === '/api/ats-checker') {
+      // Multipart: o corpo bruto traz filename e, quando escolhido, jobId.
+      const raw = typeof body === 'string' ? body : '';
+      if (raw.includes('invalido.pdf')) {
+        return json(route, { error: 'Arquivo não é um PDF.', code: 'not_a_pdf' }, 400);
+      }
+      return json(route, makeAtsCheckerReport(raw.includes('name="jobId"')));
+    }
+
+    if (method === 'POST' && path === `/api/jobs/${job.id}/cover-letter`) {
+      // Persiste no estado mockado como o backend: reabrir lê a carta nova.
+      job.fitAnalysis.carta_apresentacao = generatedCoverLetter;
+      return json(route, {
+        jobId: job.id,
+        language: 'en',
+        coverLetter: generatedCoverLetter,
+        removedUnevidencedTerms: ['AKS'],
+        generatedAt: '2026-12-30T15:00:00Z',
+      });
     }
 
     unexpected.push(recorded);

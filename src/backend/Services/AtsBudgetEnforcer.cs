@@ -122,7 +122,8 @@ public static class ProfileQaSelector
 /// <summary>
 /// Garantia determinística para triagem automatizada (ATS da empresa):
 /// termo da stack da vaga que tem evidência no inventário mas ficou fora
-/// do recorte entra em "skills" com a grafia exata da vaga. Termo sem
+/// do recorte entra em "skills" com a grafia exata da vaga (frase em
+/// linguagem natural, na forma do idioma do currículo). Termo sem
 /// evidência nunca é injetado (gap real continua fora). Respeita o teto
 /// de skills; retorna os termos injetados.
 /// </summary>
@@ -132,7 +133,8 @@ public static class AtsKeywordEnforcer
         JsonNode? payload,
         string? requirementsJson,
         string? inventoryText,
-        AtsBudgetOptions budget)
+        AtsBudgetOptions budget,
+        string? language = null)
     {
         var injected = new List<string>();
         if (payload is not JsonObject root) return injected;
@@ -141,7 +143,7 @@ public static class AtsKeywordEnforcer
         var keywords = AtsCoverageCalculator.ExtractStackKeywords(requirementsJson);
         if (keywords.Count == 0) return injected;
 
-        var payloadText = ProfileQaSelector.Normalize(root.ToJsonString());
+        var payloadText = AtsTermEquivalents.NormalizeJsonText(root.ToJsonString());
         var inventory = ProfileQaSelector.Normalize(inventoryText);
 
         if (root["skills"] is not JsonArray skills)
@@ -150,13 +152,25 @@ public static class AtsKeywordEnforcer
             root["skills"] = skills;
         }
 
+        // Frase natural entra na forma do idioma do currículo
+        // ("Inglês fluente" da vaga vira "Fluent English" no ATS em
+        // inglês); termo técnico mantém a grafia exata da vaga.
+        var resumeLanguage = language
+            ?? root["language"]?.GetValue<string>()
+            ?? AtsLanguageDetector.Portuguese;
+
         foreach (var keyword in keywords)
         {
             if (skills.Count >= budget.MaxSkills) break;
-            if (payloadText.Contains(ProfileQaSelector.Normalize(keyword))) continue;
-            if (!AtsCoverageCalculator.HasInventoryEvidence(keyword, inventory)) continue;
-            skills.Add(keyword);
-            injected.Add(keyword);
+            var localized = AtsTermEquivalents.LocalizedForm(keyword, resumeLanguage);
+            if (payloadText.Contains(ProfileQaSelector.Normalize(keyword)) ||
+                AtsTermEquivalents.IsPresentIn(keyword, payloadText) ||
+                AtsTermEquivalents.AllTokensPresent(keyword, payloadText)) continue;
+            if (!AtsCoverageCalculator.HasInventoryEvidence(keyword, inventory) &&
+                !AtsCoverageCalculator.HasInventoryEvidence(localized, inventory)) continue;
+            skills.Add(localized);
+            injected.Add(localized);
+            payloadText += " " + ProfileQaSelector.Normalize(localized);
         }
 
         return injected;

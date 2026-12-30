@@ -54,6 +54,8 @@ builder.Services.AddScoped<IProfileInterviewerService, ProfileInterviewerService
 builder.Services.AddScoped<IJobFitAnalyzerService, JobFitAnalyzerService>();
 builder.Services.AddScoped<IInterviewPdfService, InterviewPdfService>();
 builder.Services.AddScoped<IAtsResumeService, AtsResumeService>();
+builder.Services.AddScoped<IAtsCheckerService, AtsCheckerService>();
+builder.Services.AddScoped<ICoverLetterService, CoverLetterService>();
 builder.Services.Configure<CareerPilot.Api.Options.AtsBudgetOptions>(
     builder.Configuration.GetSection(CareerPilot.Api.Options.AtsBudgetOptions.SectionName));
 builder.Services.Configure<CareerPilot.Api.Options.RuntimeOptions>(
@@ -154,3 +156,4 @@ static async Task BaselinePreMigrationsDatabaseAsync(CareerPilotDbContext dbCont
 
 // Expoe o Program para os testes de contrato HTTP (WebApplicationFactory).
 public partial class Program { }
+

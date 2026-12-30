@@ -21,6 +21,11 @@ test.describe('smoke', () => {
       page.getByRole('heading', { name: 'Entrevista de Perfil' }),
     ).toBeVisible();
 
+    await app.navButton('Auditar PDF').click();
+    await expect(
+      page.getByRole('heading', { name: 'ATS Checker — auditoria de PDF' }),
+    ).toBeVisible();
+
     await app.navButton('Preparação').click();
     await expect(
       page.getByRole('heading', { name: 'Preparação para entrevista' }),

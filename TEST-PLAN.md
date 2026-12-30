@@ -71,8 +71,7 @@ de prática, sessões de 18/12/2026) e aplicados a esta suíte em 27/12/2026.
   e componente da página de vagas com API mockada e locators semânticos
   (`getByRole`). E2E de navegador desde 28/12/2026 (seção abaixo), com
   API mockada — nunca contra o banco real do usuário. Ainda sem E2E:
-  resposta única ao recrutador e painel de observabilidade atualizando
-  sem reload após ação de IA.
+  painel de observabilidade atualizando sem reload após ação de IA.
 - Upload/importação de perfil, PDF/DOCX (conteúdo), reanálise em cascata
   e MCP real sem cobertura dedicada.
 - Eval real de qualidade do LLM: opt-in contra Magnitude local
@@ -94,12 +93,20 @@ para navegação repetida, retries desligados.
   criado por teste — custo US$ 0, nenhuma IA disparada, nenhum dado real
   lido/alterado, backend não precisa estar no ar. Chamada sem mock falha
   o teste. Porta dedicada 5199; nunca reutiliza o Vite de dev (5173).
-- **Cobertura v1:** smoke (carga, selo de perfil ativo, 5 abas); card da
+- **Cobertura v1:** smoke (carga, selo de perfil ativo, 6 abas); card da
   vaga (match/origem/forças/gaps); funil persistindo após reload no
   estado mockado; telemetria (operação/provedor/modelo/custo, fallback);
   preview ATS com cobertura, omissão do inventário e advisory do Kev;
   download de PDF; Preparação respondendo/avaliando sem escrita no
   perfil. Detalhes em `src/frontend/e2e/README.md`.
+- **Cobertura fase 2 (30/12/2026, specs 001/002):** ATS Checker —
+  upload multipart mockado com/sem vaga, relatório agrupado por status
+  com heurística rotulada e keyword ausente, erro traduzido pelo `code`
+  estável e UI em inglês; carta de apresentação — persistida ao abrir
+  sem gerar, regeração com badge de idioma e termos removidos pelas
+  guardas, edição, cópia e download `.txt`, reabertura sem nova chamada.
+  Geração real de carta e auditoria de PDF real ficam na verificação ao
+  vivo, fora da suíte determinística.
 - **Opt-in real:** `real-ai.opt-in.spec.ts` é smoke de leitura contra o
   app real, pulado por padrão (`CAREERPILOT_E2E_REAL_AI=1`); não dispara
   IA nem altera dado. Eval de qualidade de modelo segue fora daqui.

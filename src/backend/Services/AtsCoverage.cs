@@ -38,7 +38,10 @@ public static class AtsCoverageCalculator
         string? inventoryText = null)
     {
         var keywords = ExtractStackKeywords(requirementsJson);
-        var payloadText = ProfileQaSelector.Normalize(atsResumeJson ?? string.Empty);
+        // Payload serializado escapa acentos (\uXXXX): decodificar
+        // antes de comparar, senão "Microsserviços" presente no
+        // recorte era reportado como ausente.
+        var payloadText = AtsTermEquivalents.NormalizeJsonText(atsResumeJson);
 
         var missing = keywords
             .Where(keyword => !IsPresent(keyword, payloadText))
@@ -100,19 +103,25 @@ public static class AtsCoverageCalculator
     internal static bool HasInventoryEvidence(string keyword, string normalizedInventory)
     {
         if (normalizedInventory.Contains(ProfileQaSelector.Normalize(keyword))) return true;
-        var tokens = ProfileQaSelector.Terms(keyword);
-        return tokens.Count > 0 && tokens.All(normalizedInventory.Contains);
+        // Evidência na forma do outro idioma também conta ("Fluent
+        // English" no inventário evidencia "Inglês fluente" da vaga).
+        if (AtsTermEquivalents.IsPresentIn(keyword, normalizedInventory)) return true;
+        return AtsTermEquivalents.AllTokensPresent(keyword, normalizedInventory);
     }
 
     private static bool IsPresent(string keyword, string normalizedPayload)
     {
         var normalizedKeyword = ProfileQaSelector.Normalize(keyword);
         if (normalizedPayload.Contains(normalizedKeyword)) return true;
+        // Frase natural no outro idioma conta como presença:
+        // "Fluent English" no ATS em inglês cobre "Inglês fluente"
+        // da vaga em português (e vice-versa).
+        if (AtsTermEquivalents.IsPresentIn(keyword, normalizedPayload)) return true;
 
         // Termo composto ("Azure Service Bus"): presente se todos os
-        // tokens significativos aparecem no recorte.
-        var tokens = ProfileQaSelector.Terms(keyword);
-        return tokens.Count > 0 && tokens.All(normalizedPayload.Contains);
+        // tokens significativos aparecem no recorte, em qualquer
+        // idioma ("Ferramentas de IA (...)" x "AI tools (...)").
+        return AtsTermEquivalents.AllTokensPresent(keyword, normalizedPayload);
     }
 
     private static (int Skills, int Experiences, int Bullets, int Projects) CountPayload(

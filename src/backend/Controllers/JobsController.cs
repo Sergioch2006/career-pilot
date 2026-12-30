@@ -16,19 +16,22 @@ public class JobsController : ControllerBase
     private readonly IInterviewPdfService _interviewPdfService;
     private readonly IAtsResumeService _atsResumeService;
     private readonly IJobImportService _jobImportService;
+    private readonly ICoverLetterService _coverLetterService;
 
     public JobsController(
         CareerPilotDbContext dbContext,
         IJobFitAnalyzerService jobFitAnalyzerService,
         IInterviewPdfService interviewPdfService,
         IAtsResumeService atsResumeService,
-        IJobImportService jobImportService)
+        IJobImportService jobImportService,
+        ICoverLetterService coverLetterService)
     {
         _dbContext = dbContext;
         _jobFitAnalyzerService = jobFitAnalyzerService;
         _interviewPdfService = interviewPdfService;
         _atsResumeService = atsResumeService;
         _jobImportService = jobImportService;
+        _coverLetterService = coverLetterService;
     }
 
     [HttpPost("import")]
@@ -248,6 +251,30 @@ public class JobsController : ControllerBase
         }
     }
 
+    // Carta de apresentação da vaga (spec 002): gera, persiste em
+    // FitAnalysisJson.carta_apresentacao e retorna texto editável.
+    // Nada é enviado para fora.
+    [HttpPost("{id:int}/cover-letter")]
+    [ProducesResponseType(typeof(CoverLetterResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GenerateCoverLetter(int id, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await _coverLetterService.GenerateAsync(id, cancellationToken);
+            return Ok(result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { error = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
     [HttpPatch("{id:int}/pipeline-status")]
     [ProducesResponseType(typeof(JobOfferAnalysisResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -356,3 +383,4 @@ public class JobsController : ControllerBase
             job.JobLanguage, job.TriageVerdict, job.TriageReason);
     }
 }
+
